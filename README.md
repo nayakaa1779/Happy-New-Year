@@ -12,7 +12,7 @@ A six-page, dark-red romantic New Year website for GitHub Pages. The design uses
 
 ## Music
 
-The supplied MP3 is already placed at `assets/music/background.mp3`. Visitors do not upload any audio. The website attempts to begin playback when they click **Open**. Browsers block audible autoplay before a user gesture, so the click is required. Music loops and can be paused or adjusted from the top-right player.
+The supplied MP3 is already placed at `assets/music/background.mp3`. Visitors do not upload any audio. The website attempts playback on the **Open** button touch/mouse press (and has a click fallback for keyboard use). Browsers block audible autoplay before a user gesture, so the click is required. Music loops and can be paused or adjusted from the top-right player.
 
 ## 3D roses
 

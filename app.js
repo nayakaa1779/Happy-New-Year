@@ -50,12 +50,29 @@ function updateMusicButton() {
   setMusicStatus(playing ? 'NOW PLAYING' : 'MUSIC PAUSED');
 }
 function startMusicFromGesture() {
-  // This function is called directly from the visitor's Open click. Browsers
-  // permit sound after a clear user gesture, but block forced autoplay on load.
-  audio.volume = Number($('#volumeControl').value || 0.62);
-  const playAttempt = audio.play();
+  // Called directly from a trusted pointer/click gesture. Browsers block
+  // audible autoplay on page load, but allow playback after this interaction.
+  if (!audio) return;
+  audio.muted = false;
+  audio.volume = Number($('#volumeControl')?.value || 0.62);
+
+  // Keep the deployed relative path explicit for GitHub Pages project sites.
+  if (!audio.getAttribute('src')) audio.src = 'assets/music/background.mp3';
+
+  let playAttempt;
+  try {
+    playAttempt = audio.play();
+  } catch (error) {
+    console.error('Background music could not start:', error);
+    setMusicStatus('TAP PLAY FOR SOUND');
+    showToast('The music did not start. Please tap the music button.');
+    return;
+  }
+
   if (playAttempt && typeof playAttempt.then === 'function') {
-    playAttempt.then(updateMusicButton).catch(error => {
+    playAttempt.then(() => {
+      updateMusicButton();
+    }).catch(error => {
       console.warn('Background music could not start:', error);
       setMusicStatus('TAP PLAY FOR SOUND');
       showToast('Tap the music button once to start the soundtrack.');
@@ -63,8 +80,14 @@ function startMusicFromGesture() {
   }
 }
 
-$('#openButton').addEventListener('click', () => {
-  startMusicFromGesture();
+const openButton = $('#openButton');
+// Pointer-down starts playback at the earliest point of a touch/mouse gesture.
+// The click handler below remains as a fallback for keyboard activation.
+openButton.addEventListener('pointerdown', () => {
+  if (audio.paused) startMusicFromGesture();
+}, { capture: true });
+openButton.addEventListener('click', () => {
+  if (audio.paused) startMusicFromGesture();
   showPage(1);
   window.setTimeout(() => recipientInput.focus(), 450);
 });
