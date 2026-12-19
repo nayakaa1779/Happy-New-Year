@@ -1,64 +1,50 @@
-# A Little New Year Surprise — From Nayaka
+# A Little New Year Surprise
 
-A responsive, pink Liquid Glass New Year page for GitHub Pages. It includes an interactive procedural 3D rose (drag to rotate, mouse wheel to zoom, and open/close petals), a typewriter letter, three rose messages, photo previews, and a user-supplied audio player.
+A six-screen, dark-romantic New Year website for GitHub Pages. The look is intentionally restrained: deep burgundy and black, red and white roses, soft glow, translucent glass panels, drifting petals, typewriter text, a 3D rose interaction, a photo carousel, and a quiet closing page.
 
-## Run it locally
+## 1. Add the background music once
 
-Because the 3D view uses a JavaScript module from a CDN, open the folder through a local web server rather than double-clicking `index.html`.
+1. Choose an MP3 audio file that you are allowed to share with visitors.
+2. Rename it to **`background.mp3`**.
+3. Put it in **`assets/music/`** so the final path is:
 
-For example, with Python installed, open a terminal in this folder and run:
+   `assets/music/background.mp3`
 
-```bash
-python -m http.server 8000
-```
+Visitors do not upload or choose music. The website attempts to start the soundtrack after the visitor presses **Open**. This first click is needed because browsers normally block sound autoplay before a user interacts with a page. The music player remains available at the top of every screen.
 
-Then visit `http://localhost:8000`.
+The MP3 is not included in this project because the site owner supplies the chosen audio file.
 
-## Publish with GitHub Pages
+## 2. Add photos once
 
-1. Create a GitHub repository (for example `HappyNewYear`).
-2. Upload `index.html`, `styles.css`, `app.js`, and the `assets` folder to the repository root.
-3. In the repository, open **Settings → Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then Save.
-5. Wait for GitHub Pages to publish the site. The public URL will look like `https://YOUR-USERNAME.github.io/HappyNewYear/`.
+Place up to three photos in `assets/photos/` with these exact names:
 
-## Add your own music
+- `memory-1.jpg`
+- `memory-2.jpg`
+- `memory-3.jpg`
 
-There are two ways:
+Visitors will all see the same photos after the images are uploaded to GitHub. If you do not add photos yet, the page shows elegant placeholders instead.
 
-- **Quick preview:** open the page and choose an audio file with the **Choose audio file** button. This selection is local to that browser/device and is not uploaded to GitHub.
-- **Make the song available to everyone:** copy an audio file you are allowed to share into `assets/music/` (example: `assets/music/new-year.mp3`). Then open `app.js` and add this near the top:
+## 3. Upload to the existing GitHub repository
 
-```js
-const DEFAULT_AUDIO = 'assets/music/new-year.mp3';
-```
+1. Extract the ZIP file.
+2. Open your `Happy-New-Year` repository.
+3. Choose **Add file → Upload files**.
+4. Upload the contents of this folder, including `index.html`, `styles.css`, `app.js`, and the `assets` folder.
+5. Allow GitHub to replace the existing files, then choose **Commit changes**.
+6. Keep GitHub Pages set to branch `main` and folder `/(root)`.
 
-Then, just after `const audio = $('#audioPlayer');`, add:
+Your site URL should be:
 
-```js
-if (typeof DEFAULT_AUDIO !== 'undefined') audio.src = DEFAULT_AUDIO;
-```
+`https://nayakaa1779.github.io/Happy-New-Year/`
 
-Use a track you have permission to publish. The page cannot include or fetch a commercial track automatically.
+GitHub Pages may take a short time to publish a new commit. Refresh the site after the Pages deployment finishes.
 
-## Add photos for everyone
+## 4. Edit the wording
 
-Copy your images into `assets/photos/`. To make them appear by default, edit the three memory cards in `index.html`, replacing the placeholder content with an image such as:
-
-```html
-<img src="assets/photos/memory-01.jpg" alt="A favourite memory">
-```
-
-Keep the `<span class="memory-number">MEMORY 01</span>` element in that card. The photo picker built into the page is only a local preview; it does not upload photos to the GitHub repository.
-
-## Change the words
-
-- Edit `LETTER_TEXT` and the `ROSES` list near the top of `app.js`.
-- The recipient enters their own name after pressing **Open your surprise**.
-- To change the color theme, edit the CSS variables at the top of `styles.css`.
+Open `app.js` and edit `LETTER_TEXT` and the `ROSES` messages. The visitor name is inserted in the greeting on the letter screen. No sender name or year-number branding is shown in the design.
 
 ## Notes
 
-- The 3D flower is generated from geometry in `app.js`; no separate model file is required.
-- Three.js is loaded from jsDelivr CDN, so the visitor needs an internet connection for the 3D rose to render.
-- Music playback requires a visitor interaction because browsers restrict automatic audio playback.
+- The 3D rose scene uses Three.js from jsDelivr, so visitors need an internet connection when they open that page.
+- Music playback is initiated by the **Open** button. A browser cannot be forced to play sound before the visitor interacts with the page.
+- The 3D roses can be rotated by dragging, zoomed with the mouse wheel, selected by tapping, and opened/closed with the petal button.

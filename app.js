@@ -1,305 +1,580 @@
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE = null;
 
-// Personalize the wording in LETTER_TEXT if you want to change the message.
-const LETTER_TEXT = `I’m not going to pretend I have the perfect words for a new year. I just wanted to make you a little something and remind you that I’m wishing good things for you.\n\nI hope 2027 brings you more peaceful days, more reasons to laugh, and moments that make you feel lucky to be right where you are. I hope the difficult days pass a little easier, and the happy ones stay with you a little longer.\n\nAnd honestly, I hope I treat you better than I did this year — with more patience, more thought, and more care in the little things. Thank you for being part of my year. I’m glad I got to share some of it with you.\n\nHere’s to a fresh page. I hope it’s a beautiful one.`;
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+
+const pages = ['welcomePage', 'namePage', 'letterPage', 'rosesPage', 'memoriesPage', 'finalPage'];
+let currentPage = 'welcomePage';
+let toastTimer = null;
+let letterTimer = null;
+let currentRecipient = 'you';
+
+const music = $('#backgroundMusic');
+const musicToggle = $('#musicToggle');
+const volumeControl = $('#volumeControl');
+const toastElement = $('#toast');
+
+const LETTER_TEXT = `I don't have a perfect speech for a new year, and I don't want this to sound like one. I just wanted to leave you a few words to take with you.\n\nI hope the year ahead gives you more reasons to laugh, more peaceful days, and little surprises that make an ordinary day feel special. I hope the hard days get easier, and the good ones stay a little longer.\n\nAnd honestly, I hope I treat you better than I did this year. I want to be more patient, more thoughtful, and better at showing that I care in the little things — not just saying it.\n\nThank you for being part of this chapter. Whatever the next one brings, I hope it is kind to you.`;
 
 const ROSES = [
-  { label: 'A LITTLE REMINDER', title: 'For you', body: 'May the good things find their way to you, in ways big and small.', bud: 'For you ♡', float: 'for you, always ♡' },
-  { label: 'A WISH FOR 2027', title: 'Keep blooming', body: 'I hope you keep growing into someone you feel proud to be. Take your time. You are doing fine.', bud: 'Keep blooming', float: 'one day at a time' },
-  { label: 'WITH LOVE, FROM ME', title: 'A little thank you', body: 'For the laughs, the little moments, and simply being you. I hope this year is kind to you.', bud: 'From Nayaka ♡', float: 'from Nayaka, with care' }
+  {
+    label: 'A LITTLE REMINDER',
+    title: 'A little joy',
+    body: 'I hope you find a hundred little reasons to smile, even on the most ordinary days.',
+    bud: 'For you ♡',
+    color: 'red'
+  },
+  {
+    label: 'A WISH FOR YOU',
+    title: 'Keep blooming',
+    body: 'Take your time with everything. You are allowed to grow at your own pace, and you are doing better than you think.',
+    bud: 'Keep blooming',
+    color: 'white'
+  },
+  {
+    label: 'ONE MORE THING',
+    title: 'For your heart',
+    body: 'I hope this year brings you the kind of love, peace, and happiness that feels easy to hold on to.',
+    bud: 'With care ♡',
+    color: 'red'
+  }
 ];
 
-const $ = (s) => document.querySelector(s);
-const setupOverlay = $('#setupOverlay');
-const recipientInput = $('#recipientName');
-const audio = $('#audioPlayer');
-let toastTimer;
-function toast(message) {
-  const el = $('#toast'); el.textContent = message; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-}
-function openSetup() { setupOverlay.classList.add('open'); setupOverlay.setAttribute('aria-hidden', 'false'); document.body.classList.add('locked'); setTimeout(() => recipientInput.focus(), 300); }
-function closeSetup() { setupOverlay.classList.remove('open'); setupOverlay.setAttribute('aria-hidden', 'true'); document.body.classList.remove('locked'); }
-$('#openSurprise').addEventListener('click', openSetup);
-$('#closeSetup').addEventListener('click', closeSetup);
-
-function setRecipientName(name) {
-  const clean = name.trim() || 'you';
-  $('#letterTo').textContent = `For ${clean},`;
-  $('#closingName').textContent = clean;
-  return clean;
+function showToast(message) {
+  toastElement.textContent = message;
+  toastElement.classList.add('show');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastElement.classList.remove('show'), 3200);
 }
 
-let typeTimer = null;
-function typeLetter() {
-  clearInterval(typeTimer);
-  const target = $('#typewriterCopy'); target.textContent = '';
-  let i = 0;
-  const cursor = document.createElement('span'); cursor.className = 'cursor'; cursor.setAttribute('aria-hidden', 'true');
-  target.append(cursor);
-  typeTimer = setInterval(() => {
-    if (i >= LETTER_TEXT.length) { clearInterval(typeTimer); cursor.remove(); return; }
-    cursor.insertAdjacentText('beforebegin', LETTER_TEXT[i]); i++;
-  }, 17);
-}
-$('#replayLetter').addEventListener('click', typeLetter);
+function navigateTo(nextId) {
+  if (!pages.includes(nextId) || nextId === currentPage) return;
+  const current = document.getElementById(currentPage);
+  const next = document.getElementById(nextId);
+  if (!current || !next) return;
 
-function loadAudioFile(file) {
-  if (!file) return;
-  if (!file.type.startsWith('audio/')) { toast('Please choose an audio file.'); return; }
-  const oldUrl = audio.dataset.objectUrl;
-  if (oldUrl) URL.revokeObjectURL(oldUrl);
-  const url = URL.createObjectURL(file); audio.src = url; audio.dataset.objectUrl = url;
-  $('#musicFileName').textContent = file.name;
-  $('#setupAudioStatus').textContent = `Selected: ${file.name}`;
-  $('#soundStatus').textContent = 'AUDIO READY';
-  toast('Your music is ready. Press play when you are ready.');
+  current.classList.add('is-leaving');
+  current.setAttribute('aria-hidden', 'true');
+  window.setTimeout(() => {
+    current.classList.remove('is-active', 'is-leaving', 'is-entering');
+    next.classList.add('is-active', 'is-entering');
+    next.setAttribute('aria-hidden', 'false');
+    currentPage = nextId;
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.setTimeout(() => next.classList.remove('is-entering'), 850);
+    if (nextId === 'letterPage') startLetterTyping();
+    if (nextId === 'rosesPage') ensureRoseScene();
+  }, 340);
 }
-$('#audioUpload').addEventListener('change', e => loadAudioFile(e.target.files[0]));
-$('#setupAudioUpload').addEventListener('change', e => loadAudioFile(e.target.files[0]));
 
-async function startMainExperience() {
-  const name = setRecipientName(recipientInput.value);
-  closeSetup();
-  document.body.classList.remove('locked');
-  $('#hero').scrollIntoView({ behavior: 'smooth' });
-  typeLetter();
-  bloomOpen = true; animateBloom(true);
-  if (audio.src) {
-    try { await audio.play(); setPlaying(true); }
-    catch { toast('Tap the music button to start your audio.'); }
+function updateMusicButton() {
+  const playing = !music.paused && !music.ended;
+  musicToggle.textContent = playing ? 'Ⅱ' : '▶';
+  musicToggle.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+  musicToggle.title = playing ? 'Pause music' : 'Play music';
+  musicToggle.classList.toggle('is-playing', playing);
+}
+
+async function startMusicFromClick() {
+  // Playback is requested directly from the visitor's click, which is required by most browsers.
+  try {
+    await music.play();
+    updateMusicButton();
+  } catch (error) {
+    console.warn('Background music is not ready. Add assets/music/background.mp3.', error);
+    showToast('Add your music file to assets/music/background.mp3 to enable the soundtrack.');
   }
-  toast(`A little surprise for ${name} ♡`);
 }
-$('#continueButton').addEventListener('click', startMainExperience);
-recipientInput.addEventListener('keydown', e => { if (e.key === 'Enter') startMainExperience(); });
 
-function setPlaying(playing) {
-  $('#playButton').textContent = playing ? 'Ⅱ' : '▶';
-  $('#soundButton').style.background = playing ? 'rgba(255,255,255,.66)' : 'rgba(255,255,255,.32)';
-  $('#soundStatus').textContent = playing ? 'SOUND ON' : (audio.src ? 'SOUND PAUSED' : 'SOUND OFF');
-  $('.vinyl').classList.toggle('playing', playing);
-}
-async function toggleAudio() {
-  if (!audio.src) {
-    $('#audioUpload').click();
-    toast('Choose an audio file from your device first.');
-    return;
-  }
-  if (audio.paused) {
-    try { await audio.play(); setPlaying(true); } catch { toast('This audio could not be played. Try another file.'); }
-  } else { audio.pause(); setPlaying(false); }
-}
-$('#soundButton').addEventListener('click', toggleAudio);
-$('#playButton').addEventListener('click', toggleAudio);
-audio.addEventListener('play', () => setPlaying(true));
-audio.addEventListener('pause', () => setPlaying(false));
-function formatTime(seconds) { if (!Number.isFinite(seconds)) return '0:00'; const m = Math.floor(seconds / 60); const s = Math.floor(seconds % 60).toString().padStart(2, '0'); return `${m}:${s}`; }
-audio.addEventListener('loadedmetadata', () => $('#musicDuration').textContent = formatTime(audio.duration));
-audio.addEventListener('timeupdate', () => { $('#musicCurrent').textContent = formatTime(audio.currentTime); $('#musicSeek').value = audio.duration ? audio.currentTime / audio.duration * 100 : 0; });
-$('#musicSeek').addEventListener('input', e => { if (audio.duration) audio.currentTime = audio.duration * Number(e.target.value) / 100; });
-
-// Local photo previews. To publish photos for every visitor, copy them to assets/photos and update the markup.
-['photoOne', 'photoTwo', 'photoThree'].forEach(id => {
-  const input = document.getElementById(id);
-  input.addEventListener('change', e => {
-    const file = e.target.files?.[0]; if (!file) return;
-    if (!file.type.startsWith('image/')) { toast('Please choose an image.'); return; }
-    const card = input.closest('.memory-card'); const img = card.querySelector('img');
-    const previous = img.dataset.objectUrl; if (previous) URL.revokeObjectURL(previous);
-    const url = URL.createObjectURL(file); img.src = url; img.dataset.objectUrl = url; img.hidden = false;
-    toast('Memory added to this preview ♡');
-  });
+$('#openButton').addEventListener('click', () => {
+  startMusicFromClick();
+  navigateTo('namePage');
+  window.setTimeout(() => $('#recipientName').focus(), 430);
 });
 
-$('#backTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-window.addEventListener('scroll', () => document.querySelector('.topbar').classList.toggle('scrolled', window.scrollY > 40), { passive: true });
-const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('visible'); revealObserver.unobserve(entry.target); } }), { threshold: .12 });
-document.querySelectorAll('.reveal:not(.visible)').forEach(el => revealObserver.observe(el));
+$('#homeMark').addEventListener('click', (event) => {
+  event.preventDefault();
+  navigateTo('welcomePage');
+});
 
-// A few slowly drifting petals in the background.
-const petalField = $('#petalField');
-for (let i = 0; i < 18; i++) {
-  const p = document.createElement('span'); p.className = 'falling-petal';
-  p.style.left = `${Math.random() * 100}%`; p.style.animationDuration = `${17 + Math.random() * 22}s`;
-  p.style.animationDelay = `${-Math.random() * 35}s`; p.style.transform = `rotate(${Math.random() * 180}deg)`;
-  petalField.append(p);
+musicToggle.addEventListener('click', async () => {
+  if (music.paused) await startMusicFromClick();
+  else music.pause();
+});
+volumeControl.addEventListener('input', () => { music.volume = Number(volumeControl.value); });
+music.volume = Number(volumeControl.value);
+music.addEventListener('play', updateMusicButton);
+music.addEventListener('pause', updateMusicButton);
+music.addEventListener('ended', updateMusicButton);
+music.addEventListener('error', () => {
+  // Keep the experience usable even before the site owner adds an audio file.
+  updateMusicButton();
+});
+
+function startLetterTyping() {
+  window.clearInterval(letterTimer);
+  const target = $('#letterCopy');
+  target.classList.remove('done');
+  target.textContent = '';
+  let position = 0;
+  const speed = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 17;
+  if (speed === 0) {
+    target.textContent = LETTER_TEXT;
+    target.classList.add('done');
+    return;
+  }
+  letterTimer = window.setInterval(() => {
+    target.textContent = LETTER_TEXT.slice(0, position + 1);
+    position += 1;
+    if (position >= LETTER_TEXT.length) {
+      window.clearInterval(letterTimer);
+      target.classList.add('done');
+    }
+  }, speed);
 }
 
-// ---------- Procedural interactive 3D rose (no external model required) ----------
-const canvas = $('#roseCanvas');
-const loading = $('#roseLoading');
-let renderer, scene, camera, roseRoot, petalParts = [], roseTextSprite, currentRose = 0;
-let bloomOpen = false, bloomProgress = 0, bloomTarget = 0;
-let dragging = false, pointerX = 0, pointerY = 0, targetRotY = -.22, targetRotX = .08, zoom = 5.8;
-const clock = new THREE.Clock();
+function continueToLetter() {
+  const entered = $('#recipientName').value.trim();
+  currentRecipient = entered || 'you';
+  $('#letterGreeting').textContent = `Dear ${currentRecipient},`;
+  navigateTo('letterPage');
+}
+$('#continueButton').addEventListener('click', continueToLetter);
+$('#recipientName').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') continueToLetter();
+});
+$('#nameBack').addEventListener('click', () => navigateTo('welcomePage'));
+$('#letterBack').addEventListener('click', () => navigateTo('namePage'));
+$('#letterNext').addEventListener('click', () => navigateTo('rosesPage'));
+$('#rosesBack').addEventListener('click', () => navigateTo('letterPage'));
+$('#rosesNext').addEventListener('click', () => navigateTo('memoriesPage'));
+$('#memoriesBack').addEventListener('click', () => navigateTo('rosesPage'));
+$('#memoriesNext').addEventListener('click', () => navigateTo('finalPage'));
+$('#restartButton').addEventListener('click', () => {
+  window.clearInterval(letterTimer);
+  $('#recipientName').value = '';
+  $('#letterGreeting').textContent = 'Dear you,';
+  navigateTo('welcomePage');
+});
 
-function createPetalGeometry(length, width, lift, cup, droop) {
-  const rows = 18, cols = 12, positions = [], indices = [], uvs = [];
-  for (let j = 0; j <= rows; j++) {
-    const v = j / rows;
-    const profile = Math.pow(Math.sin(Math.PI * (v * .86 + .06)), .72);
-    for (let i = 0; i <= cols; i++) {
-      const u = (i / cols) * 2 - 1;
+// Memory carousel: photos are added once by the site owner in assets/photos/.
+const memoryTrack = $('#memoryTrack');
+$('#memoryPrev').addEventListener('click', () => memoryTrack.scrollBy({ left: -280, behavior: 'smooth' }));
+$('#memoryNext').addEventListener('click', () => memoryTrack.scrollBy({ left: 280, behavior: 'smooth' }));
+$$('.memory-image-wrap img').forEach((image) => {
+  image.addEventListener('error', () => image.closest('.memory-image-wrap').classList.add('image-missing'));
+  image.addEventListener('load', () => image.closest('.memory-image-wrap').classList.remove('image-missing'));
+  if (image.complete && image.naturalWidth === 0) image.closest('.memory-image-wrap').classList.add('image-missing');
+});
+
+// Floating petals: intentionally subtle, so the roses remain the visual focus.
+const petalField = $('#petalField');
+for (let index = 0; index < 18; index += 1) {
+  const petal = document.createElement('span');
+  petal.className = 'falling-petal';
+  petal.style.left = `${Math.random() * 100}%`;
+  petal.style.animationDuration = `${18 + Math.random() * 21}s`;
+  petal.style.animationDelay = `${-Math.random() * 32}s`;
+  petal.style.opacity = `${0.28 + Math.random() * 0.48}`;
+  petal.style.scale = `${0.55 + Math.random() * 0.8}`;
+  petalField.append(petal);
+}
+
+// ---------- Procedural 3D roses: no extra model download needed ----------
+const roseCanvas = $('#roseCanvas');
+const roseLoading = $('#roseLoading');
+let renderer = null;
+let scene = null;
+let camera = null;
+let bouquetRoot = null;
+let roseEntries = [];
+let selectedRose = 0;
+let roseSceneReady = false;
+let roseSceneFailed = false;
+let isDragging = false;
+let dragStart = null;
+let dragMoved = false;
+let targetRotationY = -0.12;
+let targetRotationX = 0.03;
+let cameraDistance = 8.8;
+let raycaster = null;
+let pointer = null;
+const clickTargets = [];
+let clock = null;
+
+const PETAL_PALETTES = {
+  red: { base: '#510717', mid: '#a90f2e', rim: '#f06a7f', inner: '#72091e' },
+  white: { base: '#9c6470', mid: '#e8cbd0', rim: '#fff6f1', inner: '#c99da5' }
+};
+
+function colorFromHex(hex) { return new THREE.Color(hex); }
+
+function makePetalGeometry(length, width, palette, curl = 0.12) {
+  const rows = 24;
+  const columns = 16;
+  const positions = [];
+  const colors = [];
+  const indices = [];
+  const base = colorFromHex(palette.base);
+  const mid = colorFromHex(palette.mid);
+  const rim = colorFromHex(palette.rim);
+
+  for (let row = 0; row <= rows; row += 1) {
+    const v = row / rows;
+    const profile = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.88)), 0.58) * (0.82 + v * 0.18);
+    for (let column = 0; column <= columns; column += 1) {
+      const u = (column / columns) * 2 - 1;
+      const edgeWave = Math.sin((u + 1) * Math.PI * 3 + v * 2.2) * 0.012 * v;
       const x = u * width * profile;
+      const y = curl * (1 - u * u) * Math.sin(Math.PI * v) + Math.pow(Math.abs(u), 2.6) * 0.065 * Math.sin(Math.PI * v) + edgeWave;
       const z = length * v;
-      const y = lift * (1 - v) + cup * (1 - u * u) * Math.sin(Math.PI * v) - droop * v * v;
-      positions.push(x, y, z); uvs.push(i / cols, v);
+      positions.push(x, y, z);
+
+      const along = Math.min(1, Math.max(0, (v - 0.12) / 0.88));
+      const edge = Math.pow(Math.abs(u), 1.7) * 0.24;
+      const tint = base.clone().lerp(mid, Math.min(1, along * 1.35));
+      tint.lerp(rim, Math.max(0, (along - 0.58) * 0.55 + edge * 0.48));
+      colors.push(tint.r, tint.g, tint.b);
     }
   }
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const a = j * (cols + 1) + i, b = a + cols + 1;
-    indices.push(a, b, a + 1, b, b + 1, a + 1);
+  for (let row = 0; row < rows; row += 1) {
+    for (let column = 0; column < columns; column += 1) {
+      const a = row * (columns + 1) + column;
+      const b = a + columns + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
   }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(indices); g.computeVertexNormals();
-  return g;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
 }
-function makePetalMaterial(color, tint = 0xffffff) {
-  return new THREE.MeshStandardMaterial({ color, roughness: .34, metalness: .015, side: THREE.DoubleSide, emissive: tint, emissiveIntensity: .035 });
+
+function makePetalMaterial() {
+  return new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
+    roughness: 0.31,
+    metalness: 0.015,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.28,
+    side: THREE.DoubleSide
+  });
 }
-function addPetal(parent, angle, ring, index, color = 0xfffafd) {
-  const g = createPetalGeometry(ring.length, ring.width, ring.lift, ring.cup, ring.droop);
-  const petal = new THREE.Mesh(g, makePetalMaterial(color, 0xffe3ed));
-  const group = new THREE.Group();
-  group.position.set(Math.sin(angle) * ring.base, ring.y, Math.cos(angle) * ring.base);
-  group.rotation.y = angle;
-  const closed = ring.closed + Math.sin(index * 2.17) * .07;
-  const opened = ring.open + Math.sin(index * 2.17) * .04;
-  group.rotation.x = closed;
-  petal.rotation.z = Math.sin(index * 9.7) * .06;
-  group.add(petal); parent.add(group);
-  petalParts.push({ group, closed, opened, delay: ring.delay + (index % 3) * .035, scale: ring.scale });
+
+function makeBudLabel(text) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 144;
+  const context = canvas.getContext('2d');
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = 'rgba(28, 2, 10, .48)';
+  context.strokeStyle = 'rgba(255, 202, 208, .50)';
+  context.lineWidth = 2;
+  context.beginPath();
+  context.roundRect(20, 20, 472, 104, 52);
+  context.fill();
+  context.stroke();
+  context.font = 'italic 46px Georgia, serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.shadowColor = 'rgba(255, 143, 159, .72)';
+  context.shadowBlur = 13;
+  context.fillStyle = '#ffe7e7';
+  context.fillText(text, 256, 73, 430);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, opacity: 0.88 }));
+  sprite.scale.set(0.82, 0.23, 1);
+  sprite.position.set(0, 1.17, 0.64);
+  return sprite;
 }
-function makeLeaf(parent, x, y, z, angle, flip = 1) {
-  const leaf = new THREE.Mesh(createPetalGeometry(.63, .2, .06, .12, .02), new THREE.MeshStandardMaterial({ color: 0x73967b, roughness: .48, side: THREE.DoubleSide }));
-  leaf.position.set(x, y, z); leaf.rotation.set(-.18 * flip, angle, .38 * flip); parent.add(leaf);
-  const midrib = new THREE.Mesh(new THREE.CylinderGeometry(.006, .009, .48, 5), new THREE.MeshStandardMaterial({ color: 0xb6c7a4, roughness: .7 }));
-  midrib.position.set(x + Math.sin(angle) * .18, y + .035, z + Math.cos(angle) * .18); midrib.rotation.z = Math.PI / 2.6; midrib.rotation.y = angle; parent.add(midrib);
+
+function makeLeaf(parent, paletteColor, position, rotation) {
+  const leafPalette = { base: '#17351f', mid: '#42643b', rim: '#8da56b' };
+  const leafGeometry = makePetalGeometry(0.78, 0.22, leafPalette, 0.035);
+  const leaf = new THREE.Mesh(leafGeometry, new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.54, clearcoat: 0.08, side: THREE.DoubleSide }));
+  leaf.position.copy(position);
+  leaf.rotation.set(rotation.x, rotation.y, rotation.z);
+  parent.add(leaf);
+  const vein = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.006, 0.009, 0.59, 5),
+    new THREE.MeshStandardMaterial({ color: 0x9ba66d, roughness: 0.7 })
+  );
+  vein.position.copy(position).add(new THREE.Vector3(0, 0.025, 0.28));
+  vein.rotation.set(rotation.x, rotation.y, rotation.z);
+  parent.add(vein);
 }
-function makeBudSprite(text) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.clearRect(0, 0, c.width, c.height);
-  ctx.fillStyle = 'rgba(255,251,253,.10)'; ctx.strokeStyle = 'rgba(255,255,255,.52)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.roundRect(22, 18, 468, 92, 46); ctx.fill(); ctx.stroke();
-  ctx.font = 'italic 44px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 12; ctx.fillStyle = '#83566a'; ctx.fillText(text, 256, 66);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-  sprite.scale.set(1.10, .28, 1); sprite.position.set(0, .42, .28); return sprite;
-}
-function createRose(roseData) {
-  petalParts = [];
+
+function createRose(roseData, position, scale) {
   const root = new THREE.Group();
-  // Curved-looking stem and calyx.
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(.035, .052, 2.55, 12), new THREE.MeshStandardMaterial({ color: 0x557b63, roughness: .55 }));
-  stem.position.set(0, -.05, 0); stem.rotation.z = -.035; root.add(stem);
-  makeLeaf(root, -.04, -.38, .02, -1.08, 1); makeLeaf(root, .03, .18, -.015, 1.02, -1);
-  const calyxMat = new THREE.MeshStandardMaterial({ color: 0x66856d, roughness: .55, side: THREE.DoubleSide });
-  for (let i = 0; i < 5; i++) {
-    const sepal = new THREE.Mesh(createPetalGeometry(.48, .10, .02, .03, .01), calyxMat);
-    sepal.position.y = 1.12; sepal.rotation.y = i * Math.PI * 2 / 5; sepal.rotation.x = .2; root.add(sepal);
+  root.position.copy(position);
+  root.scale.setScalar(scale);
+  const palette = PETAL_PALETTES[roseData.color];
+  const petals = [];
+
+  const stemCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.02, -1.75, 0),
+    new THREE.Vector3(-0.09, -1.1, 0.02),
+    new THREE.Vector3(0.05, -0.42, 0),
+    new THREE.Vector3(0, 0.16, 0)
+  ]);
+  const stem = new THREE.Mesh(
+    new THREE.TubeGeometry(stemCurve, 24, 0.035, 8, false),
+    new THREE.MeshStandardMaterial({ color: 0x31512c, roughness: 0.59 })
+  );
+  root.add(stem);
+  makeLeaf(root, '#31512c', new THREE.Vector3(-0.05, -0.68, 0.01), new THREE.Euler(0.18, -1.0, -0.54));
+  makeLeaf(root, '#31512c', new THREE.Vector3(0.02, -0.98, -0.02), new THREE.Euler(-0.13, 2.25, 0.49));
+  makeLeaf(root, '#31512c', new THREE.Vector3(0, -1.25, 0.03), new THREE.Euler(0.12, 0.95, -0.36));
+
+  const greenMaterial = new THREE.MeshStandardMaterial({ color: 0x3c5b32, roughness: 0.57, side: THREE.DoubleSide });
+  for (let index = 0; index < 5; index += 1) {
+    const sepal = new THREE.Mesh(makePetalGeometry(0.55, 0.105, { base: '#1c351f', mid: '#456b3f', rim: '#79935d' }, 0.025), greenMaterial);
+    sepal.position.set(0, 0.12, 0);
+    sepal.rotation.y = index * (Math.PI * 2 / 5);
+    sepal.rotation.x = -0.24;
+    root.add(sepal);
   }
-  const bloom = new THREE.Group(); bloom.position.y = 1.19; root.add(bloom);
+
+  const bloom = new THREE.Group();
+  bloom.position.y = 0.19;
+  root.add(bloom);
   const rings = [
-    { count: 9, length: .77, width: .30, lift: .16, cup: .10, droop: .12, base: .035, y: -.02, closed: -1.03, open: -.10, delay: .02, scale: 1.0 },
-    { count: 8, length: .62, width: .27, lift: .27, cup: .14, droop: .06, base: .015, y: .015, closed: -.78, open: -.12, delay: .08, scale: 1.0 },
-    { count: 7, length: .46, width: .23, lift: .37, cup: .15, droop: .025, base: .005, y: .045, closed: -.54, open: -.18, delay: .15, scale: .96 },
-    { count: 6, length: .32, width: .18, lift: .43, cup: .12, droop: 0, base: 0, y: .06, closed: -.33, open: -.27, delay: .22, scale: .88 },
-    { count: 5, length: .21, width: .13, lift: .45, cup: .10, droop: 0, base: 0, y: .07, closed: -.25, open: -.34, delay: .27, scale: .8 }
+    { count: 9, length: 0.96, width: 0.34, radius: 0.19, y: 0.02, closed: -1.12, open: -0.10, delay: 0.00, curl: 0.11 },
+    { count: 8, length: 0.82, width: 0.32, radius: 0.15, y: 0.10, closed: -1.00, open: -0.18, delay: 0.08, curl: 0.14 },
+    { count: 7, length: 0.67, width: 0.27, radius: 0.11, y: 0.18, closed: -0.83, open: -0.28, delay: 0.16, curl: 0.15 },
+    { count: 6, length: 0.50, width: 0.23, radius: 0.07, y: 0.23, closed: -0.60, open: -0.39, delay: 0.23, curl: 0.13 },
+    { count: 5, length: 0.34, width: 0.17, radius: 0.025, y: 0.27, closed: -0.40, open: -0.46, delay: 0.30, curl: 0.10 }
   ];
-  let index = 0;
+
   rings.forEach((ring, ringIndex) => {
-    for (let i = 0; i < ring.count; i++) {
-      const angle = (i / ring.count) * Math.PI * 2 + ringIndex * .31;
-      const shade = [0xfff9fc, 0xfff4f8, 0xffedf3, 0xfff5f8, 0xffe9f0][ringIndex];
-      addPetal(bloom, angle, ring, index++, shade);
+    const geometry = makePetalGeometry(ring.length, ring.width, palette, ring.curl);
+    const material = makePetalMaterial();
+    for (let index = 0; index < ring.count; index += 1) {
+      const angle = index / ring.count * Math.PI * 2 + ringIndex * 0.34;
+      const group = new THREE.Group();
+      group.position.set(Math.sin(angle) * ring.radius, ring.y, Math.cos(angle) * ring.radius);
+      group.rotation.y = angle;
+      const petal = new THREE.Mesh(geometry, material);
+      petal.rotation.z = Math.sin(index * 2.7) * 0.045;
+      group.add(petal);
+      bloom.add(group);
+      petals.push({ group, closed: ring.closed + Math.sin(index * 1.8) * 0.035, open: ring.open + Math.sin(index * 1.8) * 0.025, delay: ring.delay + (index % 3) * 0.022 });
     }
   });
-  // A softly lit inner heart peeks through the petals.
-  const heart = new THREE.Mesh(new THREE.SphereGeometry(.105, 20, 16), new THREE.MeshStandardMaterial({ color: 0xf3d4df, roughness: .4, emissive: 0xf7dce5, emissiveIntensity: .18 }));
-  heart.position.set(0, .21, 0); bloom.add(heart);
-  const textSprite = makeBudSprite(roseData.bud); bloom.add(textSprite);
-  // Tiny luminous pollen points around the bloom.
-  const pollenGeo = new THREE.BufferGeometry(); const pollen = [];
-  for (let i = 0; i < 36; i++) { const a = Math.random() * Math.PI * 2, r = .65 + Math.random() * .45; pollen.push(Math.cos(a) * r, .15 + Math.random() * .7, Math.sin(a) * r); }
-  pollenGeo.setAttribute('position', new THREE.Float32BufferAttribute(pollen, 3));
-  const pollenPoints = new THREE.Points(pollenGeo, new THREE.PointsMaterial({ color: 0xffffff, size: .018, transparent: true, opacity: .8 })); bloom.add(pollenPoints);
-  root.userData.bloom = bloom;
+
+  // Small curled inner petals create a spiral-like centre.
+  const centreMaterial = new THREE.MeshPhysicalMaterial({ color: roseData.color === 'white' ? 0xe8c6ca : 0x8c0b27, roughness: 0.28, clearcoat: 0.32, side: THREE.DoubleSide });
+  for (let index = 0; index < 5; index += 1) {
+    const inner = new THREE.Mesh(makePetalGeometry(0.24, 0.105, palette, 0.095), centreMaterial);
+    inner.position.y = 0.35 + index * 0.012;
+    inner.rotation.y = index * (Math.PI * 2 / 5);
+    inner.rotation.x = -0.52;
+    bloom.add(inner);
+  }
+  const centre = new THREE.Mesh(
+    new THREE.SphereGeometry(0.105, 20, 18),
+    new THREE.MeshPhysicalMaterial({ color: roseData.color === 'white' ? 0xffe9e6 : 0xc02b48, roughness: 0.25, clearcoat: 0.45 })
+  );
+  centre.position.set(0, 0.31, 0);
+  bloom.add(centre);
+  bloom.add(makeBudLabel(roseData.bud));
+
+  const proxy = new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  proxy.position.set(0, 0.55, 0.08);
+  proxy.userData.roseIndex = roseData.index;
+  proxy.userData.isPicker = true;
+  root.add(proxy);
+
+  root.userData.petals = petals;
+  root.userData.bloomValue = 0;
+  root.userData.bloomTarget = 0;
+  root.userData.basePosition = position.clone();
+  root.userData.phase = roseData.index * 1.3;
+  root.userData.picker = proxy;
   return root;
 }
-function initRoseScene() {
-  if (!canvas) return;
-  scene = new THREE.Scene();
-  camera = new THREE.PerspectiveCamera(34, 1, .1, 100); camera.position.set(0, 2.25, zoom); camera.lookAt(0, .72, 0);
-  renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8)); renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.18;
-  scene.add(new THREE.HemisphereLight(0xfff6fa, 0x8f6b7a, 2.2));
-  const key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(3, 5, 4); scene.add(key);
-  const fill = new THREE.PointLight(0xffdce8, 45, 8); fill.position.set(-3, 2, 2); scene.add(fill);
-  const rim = new THREE.PointLight(0xffffff, 38, 9); rim.position.set(1, 3, -3); scene.add(rim);
-  addRoseToScene(0);
-  resizeRose(); window.addEventListener('resize', resizeRose);
-  canvas.addEventListener('pointerdown', onPointerDown); window.addEventListener('pointermove', onPointerMove); window.addEventListener('pointerup', onPointerUp);
-  canvas.addEventListener('wheel', onWheel, { passive: false });
-  renderer.setAnimationLoop(renderRose);
-  loading.style.opacity = '0'; setTimeout(() => loading.remove(), 600);
-}
-function resizeRose() {
-  if (!renderer || !camera) return;
-  const rect = canvas.parentElement.getBoundingClientRect();
-  const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
-  renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix();
-}
-function addRoseToScene(index) {
-  if (roseRoot) { scene.remove(roseRoot); roseRoot.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); if (obj.material) { if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose()); else obj.material.dispose(); } }); }
-  currentRose = index; roseRoot = createRose(ROSES[index]); scene.add(roseRoot); roseRoot.rotation.set(targetRotX, targetRotY, 0);
-  bloomProgress = bloomOpen ? 1 : 0; bloomTarget = bloomProgress; applyBloom(bloomProgress);
-  updateRoseCopy();
-}
-function applyBloom(progress) {
-  petalParts.forEach(part => {
-    const t = THREE.MathUtils.clamp((progress - part.delay) / (1 - part.delay), 0, 1);
-    const eased = t * t * (3 - 2 * t);
-    part.group.rotation.x = THREE.MathUtils.lerp(part.closed, part.opened, eased);
-    const s = THREE.MathUtils.lerp(.76, part.scale, eased); part.group.scale.setScalar(s);
+
+function updateRoseBloom(rose, delta) {
+  rose.userData.bloomValue = THREE.MathUtils.damp(rose.userData.bloomValue, rose.userData.bloomTarget, 3.2, delta);
+  const progress = rose.userData.bloomValue;
+  rose.userData.petals.forEach((petal) => {
+    const local = THREE.MathUtils.clamp((progress - petal.delay) / (1 - petal.delay), 0, 1);
+    const eased = local * local * (3 - 2 * local);
+    petal.group.rotation.x = THREE.MathUtils.lerp(petal.closed, petal.open, eased);
+    const scale = THREE.MathUtils.lerp(0.82, 1, eased);
+    petal.group.scale.setScalar(scale);
   });
 }
-function animateBloom(open) { bloomTarget = open ? 1 : 0; }
-function updateRoseCopy() {
-  const r = ROSES[currentRose]; $('#roseIndex').textContent = `ROSE 0${currentRose + 1} / 03`;
-  $('#roseMessageLabel').textContent = r.label; $('#roseMessageTitle').textContent = r.title; $('#roseMessageBody').textContent = r.body; $('#roseCaptionFloat').textContent = r.float;
-  document.querySelectorAll('.rose-dot').forEach((d, i) => d.classList.toggle('active', i === currentRose));
-  $('#bloomButton').innerHTML = `${bloomOpen ? '✿ Close the rose' : '✿ Open the rose'}`;
+
+function selectRose(index) {
+  selectedRose = (index + ROSES.length) % ROSES.length;
+  const rose = ROSES[selectedRose];
+  $('#roseNumber').textContent = `0${selectedRose + 1} / 03`;
+  $('#roseLabel').textContent = rose.label;
+  $('#roseMessageTitle').textContent = rose.title;
+  $('#roseMessageBody').textContent = rose.body;
+  $$('.rose-choice').forEach((button, buttonIndex) => button.classList.toggle('active', buttonIndex === selectedRose));
+  const isOpen = roseEntries[selectedRose]?.userData.bloomTarget > 0.5;
+  $('#bloomButton').innerHTML = isOpen ? '<span>Close the petals</span><span>✧</span>' : '<span>Open the petals</span><span>✧</span>';
 }
-function changeRose(index) {
-  const next = (index + ROSES.length) % ROSES.length;
-  addRoseToScene(next); bloomOpen = false; animateBloom(false); updateRoseCopy();
+
+async function ensureRoseScene() {
+  if (roseSceneReady || roseSceneFailed) {
+    if (renderer) resizeRoseScene();
+    return;
+  }
+  if (!roseCanvas || !window.WebGLRenderingContext) {
+    roseSceneFailed = true;
+    roseLoading.textContent = '3D roses are not supported in this browser.';
+    return;
+  }
+  try {
+    // Load Three.js only when the visitor opens the rose page. The rest of the site
+    // (letter, navigation, and music) still works if the 3D library is unavailable.
+    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+    raycaster = new THREE.Raycaster();
+    pointer = new THREE.Vector2();
+    clock = new THREE.Clock();
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
+    camera.position.set(0, 2.35, cameraDistance);
+    camera.lookAt(0, 0.1, 0);
+    renderer = new THREE.WebGLRenderer({ canvas: roseCanvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.setClearColor(0x000000, 0);
+
+    scene.add(new THREE.HemisphereLight(0xffe8ec, 0x19030b, 2.0));
+    const keyLight = new THREE.DirectionalLight(0xffe7e8, 3.5);
+    keyLight.position.set(-3, 6, 6);
+    scene.add(keyLight);
+    const redFill = new THREE.PointLight(0xff294f, 34, 12);
+    redFill.position.set(3, 2, -2);
+    scene.add(redFill);
+    const softRim = new THREE.PointLight(0xffd5dc, 24, 10);
+    softRim.position.set(-4, 3, 1);
+    scene.add(softRim);
+
+    const floor = new THREE.Mesh(
+      new THREE.CircleGeometry(4.8, 64),
+      new THREE.MeshPhysicalMaterial({ color: 0x21050d, roughness: 0.25, metalness: 0.22, clearcoat: 0.55, transparent: true, opacity: 0.55 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.79;
+    scene.add(floor);
+
+    bouquetRoot = new THREE.Group();
+    scene.add(bouquetRoot);
+    const positions = [
+      new THREE.Vector3(-2.05, 0.03, 0),
+      new THREE.Vector3(0, 0.20, -0.16),
+      new THREE.Vector3(2.05, 0.03, 0)
+    ];
+    const scales = [0.88, 1.02, 0.88];
+    ROSES.forEach((rose, index) => {
+      const flower = createRose({ ...rose, index }, positions[index], scales[index]);
+      bouquetRoot.add(flower);
+      roseEntries.push(flower);
+      clickTargets.push(flower.userData.picker);
+    });
+
+    roseCanvas.addEventListener('pointerdown', onRosePointerDown);
+    roseCanvas.addEventListener('pointermove', onRosePointerMove);
+    roseCanvas.addEventListener('pointerup', onRosePointerUp);
+    roseCanvas.addEventListener('pointercancel', onRosePointerUp);
+    roseCanvas.addEventListener('wheel', onRoseWheel, { passive: false });
+    window.addEventListener('resize', resizeRoseScene);
+    renderer.setAnimationLoop(renderRoseScene);
+    roseSceneReady = true;
+    selectRose(0);
+    resizeRoseScene();
+    window.setTimeout(() => { roseLoading.style.opacity = '0'; }, 350);
+    window.setTimeout(() => { roseLoading.hidden = true; }, 850);
+  } catch (error) {
+    console.error('Could not initialize the 3D roses:', error);
+    roseSceneFailed = true;
+    roseLoading.textContent = 'The 3D flowers could not load. Check your internet connection and try again.';
+  }
 }
-$('#prevRose').addEventListener('click', () => changeRose(currentRose - 1));
-$('#nextRose').addEventListener('click', () => changeRose(currentRose + 1));
-document.querySelectorAll('.rose-dot').forEach(d => d.addEventListener('click', () => changeRose(Number(d.dataset.index))));
-$('#bloomButton').addEventListener('click', () => { bloomOpen = !bloomOpen; animateBloom(bloomOpen); updateRoseCopy(); });
-function onPointerDown(e) { dragging = true; pointerX = e.clientX; pointerY = e.clientY; canvas.setPointerCapture?.(e.pointerId); }
-function onPointerMove(e) {
-  if (!dragging) return;
-  const dx = e.clientX - pointerX, dy = e.clientY - pointerY; pointerX = e.clientX; pointerY = e.clientY;
-  targetRotY += dx * .009; targetRotX = THREE.MathUtils.clamp(targetRotX + dy * .005, -.38, .55);
+
+function resizeRoseScene() {
+  if (!renderer || !camera || !roseCanvas) return;
+  const rect = roseCanvas.getBoundingClientRect();
+  const width = Math.max(1, Math.floor(rect.width));
+  const height = Math.max(1, Math.floor(rect.height));
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.position.z = cameraDistance;
+  camera.updateProjectionMatrix();
 }
-function onPointerUp() { dragging = false; }
-function onWheel(e) { e.preventDefault(); zoom = THREE.MathUtils.clamp(zoom + e.deltaY * .003, 4.2, 7.4); }
-function renderRose() {
-  if (!renderer || !scene || !camera) return;
-  const dt = Math.min(clock.getDelta(), .05);
-  bloomProgress = THREE.MathUtils.damp(bloomProgress, bloomTarget, 3.2, dt); applyBloom(bloomProgress);
-  if (!dragging && roseRoot) targetRotY += dt * .12;
-  if (roseRoot) { roseRoot.rotation.y = THREE.MathUtils.damp(roseRoot.rotation.y, targetRotY, 5, dt); roseRoot.rotation.x = THREE.MathUtils.damp(roseRoot.rotation.x, targetRotX, 5, dt); }
-  camera.position.z = THREE.MathUtils.damp(camera.position.z, zoom, 4, dt); camera.lookAt(0, .72, 0);
+
+function onRosePointerDown(event) {
+  isDragging = true;
+  dragMoved = false;
+  dragStart = { x: event.clientX, y: event.clientY, rotationY: targetRotationY, rotationX: targetRotationX };
+  roseCanvas.setPointerCapture?.(event.pointerId);
+}
+function onRosePointerMove(event) {
+  if (!isDragging || !dragStart) return;
+  const deltaX = event.clientX - dragStart.x;
+  const deltaY = event.clientY - dragStart.y;
+  if (Math.abs(deltaX) + Math.abs(deltaY) > 5) dragMoved = true;
+  if (dragMoved) {
+    targetRotationY = dragStart.rotationY + deltaX * 0.006;
+    targetRotationX = THREE.MathUtils.clamp(dragStart.rotationX + deltaY * 0.002, -0.16, 0.24);
+  }
+}
+function onRosePointerUp(event) {
+  if (!isDragging) return;
+  isDragging = false;
+  roseCanvas.releasePointerCapture?.(event.pointerId);
+  if (!dragMoved && dragStart) {
+    const rect = roseCanvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const intersections = raycaster.intersectObjects(clickTargets, false);
+    if (intersections.length) {
+      const index = intersections[0].object.userData.roseIndex;
+      selectRose(index);
+    }
+  }
+  dragStart = null;
+}
+function onRoseWheel(event) {
+  event.preventDefault();
+  cameraDistance = THREE.MathUtils.clamp(cameraDistance + Math.sign(event.deltaY) * 0.35, 7.2, 11.6);
+  resizeRoseScene();
+}
+function renderRoseScene() {
+  if (!renderer || !scene || !camera || !bouquetRoot) return;
+  const delta = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.elapsedTime;
+  bouquetRoot.rotation.y = THREE.MathUtils.damp(bouquetRoot.rotation.y, targetRotationY, 4.5, delta);
+  bouquetRoot.rotation.x = THREE.MathUtils.damp(bouquetRoot.rotation.x, targetRotationX, 4.0, delta);
+  roseEntries.forEach((rose, index) => {
+    updateRoseBloom(rose, delta);
+    rose.rotation.z = Math.sin(elapsed * 0.72 + rose.userData.phase) * 0.018;
+    rose.position.y = rose.userData.basePosition.y + Math.sin(elapsed * 0.6 + rose.userData.phase) * 0.025;
+  });
   renderer.render(scene, camera);
 }
-try { initRoseScene(); } catch (error) { console.error(error); loading.textContent = '3D view could not load. Check your internet connection and reload.'; }
 
-// Open the letter automatically on the first visit only after the visitor chooses Start.
+$$('.rose-choice').forEach((button) => {
+  button.addEventListener('click', () => selectRose(Number(button.dataset.rose)));
+});
+$('#bloomButton').addEventListener('click', () => {
+  const rose = roseEntries[selectedRose];
+  if (!rose) { ensureRoseScene(); return; }
+  const willOpen = rose.userData.bloomTarget < 0.5;
+  rose.userData.bloomTarget = willOpen ? 1 : 0;
+  selectRose(selectedRose);
+});
+
+// Initial UI state.
+updateMusicButton();

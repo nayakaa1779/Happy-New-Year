@@ -3,134 +3,187 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f4c4d4">
-  <meta name="description" content="A little New Year surprise, made by Nayaka.">
-  <title>A Little New Year Surprise — From Nayaka</title>
+  <meta name="theme-color" content="#100207">
+  <meta name="description" content="A little New Year surprise.">
+  <title>A Little New Year Surprise</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <div class="grain"></div>
-  <div class="petal-field" aria-hidden="true" id="petalField"></div>
+  <div class="background-scene" aria-hidden="true">
+    <div class="background-glow glow-one"></div>
+    <div class="background-glow glow-two"></div>
+    <div class="background-glow glow-three"></div>
+    <div class="petal-field" id="petalField"></div>
+    <div class="grain"></div>
+  </div>
 
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="Back to top">
-      <span class="brand-mark">N</span>
-      <span><b>A LITTLE SURPRISE</b><small>made with care · 2027</small></span>
+  <header class="site-header">
+    <a class="wordmark" href="#" aria-label="A little surprise home" id="homeMark">
+      <span class="wordmark-icon">✧</span>
+      <span>A LITTLE SURPRISE</span>
     </a>
-    <div class="top-actions">
-      <span class="sound-status" id="soundStatus">SOUND OFF</span>
-      <button class="icon-glass" id="soundButton" type="button" aria-label="Play or pause music" title="Play or pause music">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Zm4 4a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/></svg>
-      </button>
+    <div class="music-pill" aria-label="Background music controls">
+      <span class="music-note-icon" aria-hidden="true">♫</span>
+      <span class="music-title" id="musicTitle">A song for this moment</span>
+      <button class="music-toggle" id="musicToggle" type="button" aria-label="Play music" title="Play or pause music">▶</button>
+      <span class="volume-icon" aria-hidden="true">◖))</span>
+      <input id="volumeControl" type="range" min="0" max="1" step="0.01" value="0.7" aria-label="Music volume">
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero-section section-shell" id="hero">
-      <div class="hero-copy reveal visible">
-        <p class="eyebrow"><span class="eyebrow-line"></span> A SMALL THING, JUST FOR YOU</p>
-        <h1>A new year,<br><em>a softer beginning.</em></h1>
-        <p class="hero-sub">A little note, a few flowers, and some words I wanted you to have before the year turns.</p>
-        <button class="primary-glass" id="openSurprise" type="button"><span>Start</span><span class="button-arrow">↗</span></button>
-        <div class="hero-foot"><span class="tiny-star">✳</span> made with a little thought, from Nayaka</div>
-      </div>
-      <div class="hero-art reveal visible" aria-hidden="true">
-        <div class="halo halo-a"></div><div class="halo halo-b"></div>
-        <div class="hero-rose"><span class="rose-orbit orbit-one"></span><span class="rose-orbit orbit-two"></span><span class="rose-glow"></span><span class="rose-emoji">✿</span></div>
-        <span class="floating-note note-one">a fresh page</span><span class="floating-note note-two">♡</span>
-        <span class="sparkle sparkle-one">✧</span><span class="sparkle sparkle-two">✦</span><span class="sparkle sparkle-three">✧</span>
-      </div>
-      <div class="scroll-cue"><span>SCROLL A LITTLE</span><span class="scroll-line"></span><span>↓</span></div>
-    </section>
-
-    <section class="letter-section section-shell" id="letter">
-      <div class="section-kicker reveal"><span>01</span><i></i><span>THE WORDS</span></div>
-      <div class="letter-card glass-card reveal">
-        <div class="letter-top"><span class="mini-heart">♡</span><span> A NOTE FOR THE NEW YEAR </span><span class="letter-date">01 / 01 / 2027</span></div>
-        <div class="letter-inner">
-          <p class="letter-to" id="letterTo">For you,</p>
-          <h2>Happy New Year<span class="pink-dot">.</span></h2>
-          <div class="typewriter-copy" id="typewriterCopy" aria-live="polite"></div>
-          <button class="text-button" id="replayLetter" type="button">READ IT AGAIN <span>↻</span></button>
-          <p class="signature">with care, <span>Nayaka</span></p>
+  <main id="app">
+    <!-- 01: Opening -->
+    <section class="screen welcome-screen is-active" id="welcomePage" aria-labelledby="welcomeTitle">
+      <div class="welcome-copy page-enter">
+        <p class="eyebrow"><span></span> A LITTLE SOMETHING FOR YOU <span></span></p>
+        <h1 id="welcomeTitle">Happy New Year<span class="title-heart">♡</span></h1>
+        <p class="welcome-subtitle">A note, a few roses, and something I wanted to say.</p>
+        <div class="welcome-bouquet" aria-hidden="true">
+          <div class="css-rose css-rose-white rose-small"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span><span class="rose-leaf leaf-left"></span><span class="rose-leaf leaf-right"></span></div>
+          <div class="css-rose css-rose-red rose-main"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span><span class="rose-leaf leaf-left"></span><span class="rose-leaf leaf-right"></span></div>
+          <div class="css-rose css-rose-red rose-small rose-right"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span><span class="rose-leaf leaf-left"></span><span class="rose-leaf leaf-right"></span></div>
+          <div class="bouquet-reflection"></div>
         </div>
-        <div class="letter-watermark">2027</div>
+        <button class="glass-button open-button" id="openButton" type="button"><span>Open</span><span class="button-arrow">↗</span></button>
+        <p class="welcome-footnote">TAKE YOUR TIME <span>·</span> THERE'S NO RUSH</p>
       </div>
+      <span class="edge-note edge-left">A NEW CHAPTER</span>
+      <span class="edge-note edge-right">A LITTLE WISH FOR YOU</span>
     </section>
 
-    <section class="roses-section section-shell" id="roses">
-      <div class="section-kicker reveal"><span>02</span><i></i><span>THREE LITTLE ROSES</span></div>
-      <div class="section-heading reveal">
-        <p class="eyebrow">A FLOWER FOR EACH LITTLE THOUGHT</p>
-        <h2>Something in<br><em>full bloom.</em></h2>
-        <p>Drag the rose to turn it around. Tap the button and watch its petals open.</p>
-      </div>
-      <div class="rose-experience glass-card reveal">
-        <div class="rose-stage-top"><span class="stage-label" id="roseIndex">ROSE 01 / 03</span><span class="drag-label"><span class="drag-icon">↔</span> DRAG TO ROTATE</span></div>
-        <div class="rose-canvas-wrap" id="roseCanvasWrap">
-          <div class="rose-backlight"></div>
-          <div class="rose-loading" id="roseLoading">Preparing your flowers <span>✧</span></div>
-          <canvas id="roseCanvas" aria-label="Interactive three dimensional white rose. Drag to rotate; use the wheel to zoom."></canvas>
-          <div class="rose-caption-float" id="roseCaptionFloat">for you, always ♡</div>
+    <!-- 02: Name entry -->
+    <section class="screen name-screen" id="namePage" aria-labelledby="nameTitle" aria-hidden="true">
+      <div class="name-layout page-enter">
+        <div class="name-flower-side" aria-hidden="true">
+          <div class="css-rose css-rose-red name-rose"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span></div>
+          <div class="name-flower-glow"></div>
         </div>
-        <div class="rose-controls">
-          <button class="round-control" id="prevRose" type="button" aria-label="Previous rose">←</button>
-          <div class="rose-dots" id="roseDots"><button class="rose-dot active" data-index="0" aria-label="Rose 1"></button><button class="rose-dot" data-index="1" aria-label="Rose 2"></button><button class="rose-dot" data-index="2" aria-label="Rose 3"></button></div>
-          <button class="round-control" id="nextRose" type="button" aria-label="Next rose">→</button>
-          <span class="control-divider"></span>
-          <button class="bloom-button" id="bloomButton" type="button"><span>✿</span> Open the rose</button>
+        <div class="glass-panel name-card">
+          <span class="panel-ornament">♡</span>
+          <p class="eyebrow">BEFORE THE LETTER</p>
+          <h2 id="nameTitle">Who is this<br><em>little note for?</em></h2>
+          <p class="name-intro">Just your name. I want the words to feel a little more personal.</p>
+          <label class="input-label" for="recipientName">YOUR NAME</label>
+          <input id="recipientName" class="name-input" type="text" maxlength="32" autocomplete="off" placeholder="Type your name here...">
+          <button class="glass-button continue-button" id="continueButton" type="button"><span>Continue</span><span class="button-arrow">→</span></button>
+          <p class="small-note">A little surprise, just for you. ♡</p>
         </div>
-        <div class="rose-message" aria-live="polite"><p class="rose-message-label" id="roseMessageLabel">A LITTLE REMINDER</p><h3 id="roseMessageTitle">For you</h3><p id="roseMessageBody">May the good things find their way to you, in ways big and small.</p></div>
-        <div class="rose-stage-foot"><span>MOVE YOUR FINGER OR MOUSE TO EXPLORE</span><span>✧</span><span>MADE BY NAYAKA</span></div>
+      </div>
+      <button class="back-link" id="nameBack" type="button">← Back</button>
+    </section>
+
+    <!-- 03: Letter -->
+    <section class="screen letter-screen" id="letterPage" aria-labelledby="letterTitle" aria-hidden="true">
+      <div class="letter-wrap page-enter">
+        <div class="letter-side-flower side-flower-left" aria-hidden="true"><div class="css-rose css-rose-red"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span></div></div>
+        <article class="glass-panel letter-card">
+          <div class="letter-bow" aria-hidden="true"><span></span><i></i><b>♡</b></div>
+          <div class="letter-topline"><span>01</span><i></i><span>A NOTE FOR YOU</span></div>
+          <p class="letter-greeting" id="letterGreeting">Dear you,</p>
+          <h2 id="letterTitle">Happy New Year<span>.</span></h2>
+          <div class="letter-rule"><span>♡</span></div>
+          <div class="letter-copy" id="letterCopy" aria-live="polite"></div>
+          <p class="letter-signature">With all my heart, <span>♡</span></p>
+        </article>
+        <div class="letter-side-flower side-flower-right" aria-hidden="true"><div class="css-rose css-rose-white"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span></div></div>
+      </div>
+      <div class="page-navigation">
+        <button class="outline-button" id="letterBack" type="button">← Back</button>
+        <button class="glass-button next-button" id="letterNext" type="button"><span>Next</span><span class="button-arrow">→</span></button>
       </div>
     </section>
 
-    <section class="memories-section section-shell" id="memories">
-      <div class="section-kicker reveal"><span>03</span><i></i><span>LITTLE MEMORIES</span></div>
-      <div class="memories-heading reveal"><div><p class="eyebrow">A SPACE FOR YOUR MOMENTS</p><h2>Keep the good<br><em>bits close.</em></h2></div><p class="memories-intro">This part is yours. Add a few photos, moments, or tiny things you don't want to forget.</p></div>
-      <div class="memory-grid" id="memoryGrid">
-        <label class="memory-card memory-main glass-card" for="photoOne"><input type="file" id="photoOne" accept="image/*"><span class="memory-placeholder"><span class="plus-mark">＋</span><b>One favourite moment</b><small>Tap to add a photo</small></span><img alt="Your first memory" hidden><span class="memory-number">MEMORY 01</span></label>
-        <label class="memory-card glass-card" for="photoTwo"><input type="file" id="photoTwo" accept="image/*"><span class="memory-placeholder"><span class="plus-mark">＋</span><b>A little snapshot</b><small>Tap to add a photo</small></span><img alt="Your second memory" hidden><span class="memory-number">MEMORY 02</span></label>
-        <label class="memory-card glass-card" for="photoThree"><input type="file" id="photoThree" accept="image/*"><span class="memory-placeholder"><span class="plus-mark">＋</span><b>Something to remember</b><small>Tap to add a photo</small></span><img alt="Your third memory" hidden><span class="memory-number">MEMORY 03</span></label>
+    <!-- 04: Interactive roses -->
+    <section class="screen roses-screen" id="rosesPage" aria-labelledby="rosesTitle" aria-hidden="true">
+      <div class="roses-heading page-enter">
+        <p class="eyebrow"><span></span> THREE LITTLE WISHES <span></span></p>
+        <h2 id="rosesTitle">A rose for you<span> ♡</span></h2>
+        <p>Choose a flower. Turn it around, then watch it bloom.</p>
       </div>
-      <p class="memory-hint">Photos you add here are previews on this device. To include them for everyone, place the image files in the website's <code>assets/photos</code> folder.</p>
+      <div class="rose-experience page-enter">
+        <aside class="glass-panel rose-message-card">
+          <span class="message-number" id="roseNumber">01 / 03</span>
+          <p class="eyebrow" id="roseLabel">A LITTLE REMINDER</p>
+          <h3 id="roseMessageTitle">For you</h3>
+          <p id="roseMessageBody">I hope you find a hundred little reasons to smile, even on ordinary days.</p>
+          <span class="message-heart">♡</span>
+        </aside>
+        <div class="rose-stage" id="roseStage">
+          <div class="stage-glow"></div>
+          <div class="stage-ring ring-one"></div>
+          <div class="stage-ring ring-two"></div>
+          <canvas id="roseCanvas" aria-label="Three interactive 3D roses. Drag to rotate and tap a rose to select it." ></canvas>
+          <div class="rose-stage-hint" id="roseStageHint">DRAG TO ROTATE · TAP A ROSE</div>
+          <div class="rose-loading" id="roseLoading">Preparing the roses <span>✧</span></div>
+        </div>
+        <aside class="rose-picker glass-panel" aria-label="Choose a rose">
+          <button class="rose-choice active" data-rose="0" type="button"><span class="choice-dot dot-red"></span><span><b>Rose One</b><small>A little joy</small></span><span class="choice-arrow">↗</span></button>
+          <button class="rose-choice" data-rose="1" type="button"><span class="choice-dot dot-white"></span><span><b>Rose Two</b><small>Keep blooming</small></span><span class="choice-arrow">↗</span></button>
+          <button class="rose-choice" data-rose="2" type="button"><span class="choice-dot dot-red"></span><span><b>Rose Three</b><small>For your heart</small></span><span class="choice-arrow">↗</span></button>
+        </aside>
+      </div>
+      <div class="rose-actions page-enter">
+        <button class="outline-button" id="rosesBack" type="button">← Back</button>
+        <button class="glass-button bloom-button" id="bloomButton" type="button"><span>Open the petals</span><span>✧</span></button>
+        <button class="glass-button next-button" id="rosesNext" type="button"><span>Next</span><span class="button-arrow">→</span></button>
+      </div>
     </section>
 
-    <section class="music-section section-shell" id="music">
-      <div class="section-kicker reveal"><span>04</span><i></i><span>THE SOUNDTRACK</span></div>
-      <div class="music-card glass-card reveal">
-        <div class="vinyl-art"><div class="vinyl"><div class="vinyl-label">N<span>♡</span></div></div><span class="vinyl-spark">✦</span></div>
-        <div class="music-copy"><p class="eyebrow">A LITTLE MUSIC IN THE BACKGROUND</p><h2>A song for<br><em>this moment.</em></h2><p id="musicFileName">Add the instrumental you want to hear here.</p><div class="music-actions"><label class="upload-music-button" for="audioUpload">＋ Choose audio file<input type="file" id="audioUpload" accept="audio/*"></label><button class="play-button" id="playButton" type="button" aria-label="Play music">▶</button></div><div class="music-progress"><span id="musicCurrent">0:00</span><input id="musicSeek" type="range" min="0" max="100" value="0" aria-label="Seek music"><span id="musicDuration">0:00</span></div><p class="music-note">Your audio file stays on your device unless you add it to the website folder yourself.</p></div>
+    <!-- 05: Memories -->
+    <section class="screen memories-screen" id="memoriesPage" aria-labelledby="memoriesTitle" aria-hidden="true">
+      <div class="memories-heading page-enter">
+        <p class="eyebrow"><span></span> LITTLE MOMENTS <span></span></p>
+        <h2 id="memoriesTitle">A few things<br><em>worth keeping.</em></h2>
+        <p>Some moments don't need a big explanation. They're lovely just as they are.</p>
       </div>
-      <audio id="audioPlayer" preload="metadata" loop></audio>
+      <div class="memory-gallery page-enter">
+        <button class="gallery-arrow" id="memoryPrev" type="button" aria-label="Previous photo">←</button>
+        <div class="memory-track" id="memoryTrack" tabindex="0" aria-label="Photo memories carousel">
+          <article class="memory-card memory-card-large">
+            <div class="memory-image-wrap image-missing"><img src="assets/photos/memory-1.jpg" alt="A memory to keep" loading="lazy"><div class="memory-fallback"><span>01</span><b>A favourite moment</b><small>Add your photo</small></div></div>
+            <p>the little things</p>
+          </article>
+          <article class="memory-card">
+            <div class="memory-image-wrap image-missing"><img src="assets/photos/memory-2.jpg" alt="A small snapshot" loading="lazy"><div class="memory-fallback"><span>02</span><b>A small snapshot</b><small>Add your photo</small></div></div>
+            <p>one to remember</p>
+          </article>
+          <article class="memory-card">
+            <div class="memory-image-wrap image-missing"><img src="assets/photos/memory-3.jpg" alt="Another memory" loading="lazy"><div class="memory-fallback"><span>03</span><b>Something lovely</b><small>Add your photo</small></div></div>
+            <p>kept close</p>
+          </article>
+        </div>
+        <button class="gallery-arrow" id="memoryNext" type="button" aria-label="Next photo">→</button>
+      </div>
+      <p class="memory-scroll-note">SWIPE OR USE THE ARROWS TO LOOK AROUND</p>
+      <div class="page-navigation">
+        <button class="outline-button" id="memoriesBack" type="button">← Back</button>
+        <button class="glass-button next-button" id="memoriesNext" type="button"><span>Next</span><span class="button-arrow">→</span></button>
+      </div>
     </section>
 
-    <section class="closing-section section-shell" id="closing">
-      <div class="closing-glow"></div><div class="closing-content reveal"><span class="closing-star">✧</span><p class="eyebrow">ONE LAST THING</p><h2>Here's to a year<br>that feels <em>like you.</em></h2><p class="closing-note" id="closingNote">More laughter, calmer days, good surprises, and moments worth keeping.</p><p class="closing-script">Happy New Year, <span id="closingName">you</span>. ♡</p><div class="closing-sign">— From Nayaka —</div><button class="back-top" id="backTop" type="button">BACK TO THE BEGINNING ↑</button></div>
-      <footer class="footer"><span>MADE WITH CARE</span><span>2027 · NAYAKA</span><span>♡</span></footer>
+    <!-- 06: Closing -->
+    <section class="screen final-screen" id="finalPage" aria-labelledby="finalTitle" aria-hidden="true">
+      <div class="final-flowers" aria-hidden="true">
+        <div class="css-rose css-rose-red final-rose-left"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span></div>
+        <div class="css-rose css-rose-white final-rose-right"><div class="rose-head"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="rose-stem"></span></div>
+      </div>
+      <div class="final-content glass-panel page-enter">
+        <p class="eyebrow">ONE LAST THING</p>
+        <h2 id="finalTitle">I hope this year<br>is kind to you.</h2>
+        <div class="letter-rule"><span>♡</span></div>
+        <p class="final-message">More laughter, softer days, little surprises, and people who make life feel lighter. I hope you get all of that and more.</p>
+        <p class="final-signature">Happy New Year <span>♡</span></p>
+        <button class="outline-button restart-button" id="restartButton" type="button">Read it again ↺</button>
+      </div>
+      <span class="final-footnote">WITH WARM WISHES</span>
     </section>
   </main>
 
-  <div class="setup-overlay" id="setupOverlay" aria-hidden="true">
-    <div class="setup-card glass-card">
-      <button class="close-setup" id="closeSetup" type="button" aria-label="Close">×</button>
-      <p class="eyebrow">BEFORE WE BEGIN</p>
-      <h2>Who is this<br><em>little surprise for?</em></h2>
-      <label class="name-label" for="recipientName">YOUR NAME</label>
-      <input class="name-input" id="recipientName" type="text" maxlength="30" placeholder="Type your name here..." autocomplete="given-name">
-      <label class="upload-music-button setup-upload" for="setupAudioUpload">＋ Add your music (optional)<input type="file" id="setupAudioUpload" accept="audio/*"></label>
-      <p class="setup-small" id="setupAudioStatus">You can also add music later in the soundtrack section.</p>
-      <button class="primary-glass continue-button" id="continueButton" type="button"><span>Continue</span><span class="button-arrow">↗</span></button>
-      <p class="setup-foot">A little page made with care, from Nayaka ♡</p>
-    </div>
-  </div>
-  <div class="toast" id="toast" role="status"></div>
-
+  <audio id="backgroundMusic" src="assets/music/background.mp3" preload="auto" loop></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>
 </html>
