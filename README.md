@@ -1,50 +1,39 @@
 # A Little New Year Surprise
 
-A six-screen, dark-romantic New Year website for GitHub Pages. The look is intentionally restrained: deep burgundy and black, red and white roses, soft glow, translucent glass panels, drifting petals, typewriter text, a 3D rose interaction, a photo carousel, and a quiet closing page.
+A six-page, dark-red romantic New Year website for GitHub Pages. The design uses deep burgundy and black, red and ivory roses, subtle Liquid Glass panels, drifting petals, a typewriter letter, interactive 3D roses, a photo carousel, and a quiet closing page.
 
-## 1. Add the background music once
+## Included files
 
-1. Choose an MP3 audio file that you are allowed to share with visitors.
-2. Rename it to **`background.mp3`**.
-3. Put it in **`assets/music/`** so the final path is:
+- `index.html` — all six pages and navigation.
+- `styles.css` — responsive dark-red visual design and transitions.
+- `app.js` — navigation, typewriter, music controls, gallery, and procedural Three.js roses.
+- `assets/music/background.mp3` — the audio file supplied for this website.
+- `assets/photos/memory-1.webp`, `memory-2.webp`, `memory-3.webp` — decorative gallery images created for this page.
 
-   `assets/music/background.mp3`
+## Music
 
-Visitors do not upload or choose music. The website attempts to start the soundtrack after the visitor presses **Open**. This first click is needed because browsers normally block sound autoplay before a user interacts with a page. The music player remains available at the top of every screen.
+The supplied MP3 is already placed at `assets/music/background.mp3`. Visitors do not upload any audio. The website attempts to begin playback when they click **Open**. Browsers block audible autoplay before a user gesture, so the click is required. Music loops and can be paused or adjusted from the top-right player.
 
-The MP3 is not included in this project because the site owner supplies the chosen audio file.
+## 3D roses
 
-## 2. Add photos once
+The rose page builds three procedural 3D roses in the browser using Three.js. The first and third are deep red; the middle rose is ivory. Visitors can drag to rotate, click a rose to select it, and open/close the petals. Three.js is loaded from jsDelivr, so the 3D scene needs an internet connection.
 
-Place up to three photos in `assets/photos/` with these exact names:
+## Publish to your existing GitHub repository
 
-- `memory-1.jpg`
-- `memory-2.jpg`
-- `memory-3.jpg`
-
-Visitors will all see the same photos after the images are uploaded to GitHub. If you do not add photos yet, the page shows elegant placeholders instead.
-
-## 3. Upload to the existing GitHub repository
-
-1. Extract the ZIP file.
-2. Open your `Happy-New-Year` repository.
+1. Download and extract the ZIP.
+2. Open the existing `Happy-New-Year` repository.
 3. Choose **Add file → Upload files**.
-4. Upload the contents of this folder, including `index.html`, `styles.css`, `app.js`, and the `assets` folder.
-5. Allow GitHub to replace the existing files, then choose **Commit changes**.
-6. Keep GitHub Pages set to branch `main` and folder `/(root)`.
+4. Upload the contents of this folder (not the folder itself), including the `assets` folder.
+5. Let GitHub replace the existing `index.html`, `styles.css`, `app.js`, and `README.md` files. The new ZIP has a correctly named `index.html`; do not rename it to `index (1).html`.
+6. Commit the changes to `main`.
+7. Keep GitHub Pages set to branch `main` and folder `/(root)`.
 
-Your site URL should be:
+Website address:
 
 `https://nayakaa1779.github.io/Happy-New-Year/`
 
-GitHub Pages may take a short time to publish a new commit. Refresh the site after the Pages deployment finishes.
+GitHub Pages may take a short time to deploy a new commit. After uploading, refresh the website with `Ctrl + F5`.
 
-## 4. Edit the wording
+## Edit the wording
 
-Open `app.js` and edit `LETTER_TEXT` and the `ROSES` messages. The visitor name is inserted in the greeting on the letter screen. No sender name or year-number branding is shown in the design.
-
-## Notes
-
-- The 3D rose scene uses Three.js from jsDelivr, so visitors need an internet connection when they open that page.
-- Music playback is initiated by the **Open** button. A browser cannot be forced to play sound before the visitor interacts with the page.
-- The 3D roses can be rotated by dragging, zoomed with the mouse wheel, selected by tapping, and opened/closed with the petal button.
+Edit `letterText` and `roseMessages` near the top of `app.js`. No sender name is shown in the letter or on the roses.
